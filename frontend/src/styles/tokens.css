@@ -1,0 +1,31 @@
+:root {
+  --espresso-canvas: #0E100F;
+  --surface-1: #151816;
+  --surface-2: #1C201D;
+  --tray-inset: #0A0C0B;
+
+  --ink-primary: #F2F0EB;
+  --ink-secondary: #A6ACA6;
+  --ink-tertiary: #737B74;
+  --ink-muted: #525953;
+
+  --copper: #D48A55;
+  --copper-hover: #E19B68;
+  --copper-soft: rgba(212, 138, 85, 0.13);
+  --border-copper: rgba(212, 138, 85, 0.48);
+
+  --paid-sage: #4ADE80;
+  --paid-soft: rgba(74, 222, 128, 0.12);
+  --pending-amber: #FBBF24;
+  --pending-soft: rgba(251, 191, 36, 0.12);
+  --error-coral: #F87171;
+  --error-soft: rgba(248, 113, 113, 0.12);
+
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+}
