@@ -1,0 +1,18 @@
+spring:
+  rabbitmq:
+    listener:
+      simple:
+        retry:
+          max-attempts: 2
+          initial-interval: 100ms
+
+app:
+  jwt:
+    secret: test-secret-key-for-boxclube-hmac-sha256-signing!
+    expiration-seconds: 3600
+  gateway:
+    provider: SIMULATED_HTTP
+    base-url: http://localhost:18089
+    api-key: test-gateway-key
+    webhook-secret: test-webhook-hmac-secret-key-32bytes!
+    simulator-enabled: true

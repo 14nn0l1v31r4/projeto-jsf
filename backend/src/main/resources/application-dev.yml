@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    password: ${DB_PASSWORD:boxclube}
+  rabbitmq:
+    password: ${RABBITMQ_PASSWORD:guest}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:boxclube-local-dev-secret-key-min-32-bytes-long!}
+  gateway:
+    api-key: ${GATEWAY_API_KEY:local-gateway-key}
+    webhook-secret: ${GATEWAY_WEBHOOK_SECRET:local-webhook-hmac-secret-key-32b!}
+    simulator-enabled: ${GATEWAY_SIMULATOR_ENABLED:true}
