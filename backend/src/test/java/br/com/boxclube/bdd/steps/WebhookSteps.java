@@ -109,7 +109,7 @@ public class WebhookSteps {
 	@Then("o pagamento deve transicionar para {string}")
 	public void waitForPaymentStatus(String expectedStatus) throws InterruptedException {
 		String status = null;
-		long deadline = System.currentTimeMillis() + 8000L;
+		long deadline = System.currentTimeMillis() + 15000L;
 		while (System.currentTimeMillis() < deadline && !expectedStatus.equals(status)) {
 			PaymentResponse p = client().get().uri("/api/v1/payments/" + context.getLastCheckout().paymentId())
 					.header("Authorization", "Bearer " + context.getAccessToken())

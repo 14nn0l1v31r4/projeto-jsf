@@ -7,6 +7,7 @@ import br.com.boxclube.domain.exception.ForbiddenAccessException;
 import br.com.boxclube.domain.exception.ResourceNotFoundException;
 import br.com.boxclube.domain.model.Payment;
 import br.com.boxclube.domain.model.enums.PaymentMethod;
+import br.com.boxclube.domain.model.enums.PaymentStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,20 +40,27 @@ class PaymentQueryApplicationServiceTest {
 	}
 
 	@Test
-	void shouldReturnCachedPaymentForOwnerAndLoadOnMiss() {
+	void shouldReturnCachedPaymentForOwnerAndCacheOnlyTerminalStatusOnMiss() {
 		UUID ownerId = UUID.randomUUID();
-		Payment payment = Payment.createPending(
+		Payment pendingPayment = Payment.createPending(
 				UUID.randomUUID(), "k1", "SIM", "tx-1", PaymentMethod.PIX, 5990L, "qr", "url", now.plusSeconds(60), now);
+		Payment paidPayment = pendingPayment.applyStatusTransition(PaymentStatus.PAID, now.plusSeconds(10)).payment();
 
-		when(paymentRepository.findOwnerUserIdByPaymentId(payment.id())).thenReturn(Optional.of(ownerId));
-		when(cachePort.getPaymentStatus(payment.id())).thenReturn(Optional.of(payment));
-		assertThat(service.getPayment(ownerId, payment.id())).isEqualTo(payment);
+		when(paymentRepository.findOwnerUserIdByPaymentId(paidPayment.id())).thenReturn(Optional.of(ownerId));
+		when(cachePort.getPaymentStatus(paidPayment.id())).thenReturn(Optional.of(paidPayment));
+		assertThat(service.getPayment(ownerId, paidPayment.id())).isEqualTo(paidPayment);
 		verify(paymentRepository, never()).findById(any());
 
-		when(cachePort.getPaymentStatus(payment.id())).thenReturn(Optional.empty());
-		when(paymentRepository.findById(payment.id())).thenReturn(Optional.of(payment));
-		assertThat(service.getPayment(ownerId, payment.id())).isEqualTo(payment);
-		verify(cachePort).putPaymentStatus(payment);
+		// PENDING must NOT be cached (prevents stale-PENDING cache-aside race with async webhook eviction)
+		when(cachePort.getPaymentStatus(pendingPayment.id())).thenReturn(Optional.empty());
+		when(paymentRepository.findById(pendingPayment.id())).thenReturn(Optional.of(pendingPayment));
+		assertThat(service.getPayment(ownerId, pendingPayment.id())).isEqualTo(pendingPayment);
+		verify(cachePort, never()).putPaymentStatus(pendingPayment);
+
+		// Terminal status (PAID) IS immutable and cached on miss
+		when(paymentRepository.findById(paidPayment.id())).thenReturn(Optional.of(paidPayment));
+		assertThat(service.getPayment(ownerId, paidPayment.id())).isEqualTo(paidPayment);
+		verify(cachePort).putPaymentStatus(paidPayment);
 	}
 
 	@Test

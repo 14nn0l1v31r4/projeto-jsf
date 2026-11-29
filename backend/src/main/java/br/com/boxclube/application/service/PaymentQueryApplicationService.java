@@ -7,6 +7,7 @@ import br.com.boxclube.application.port.out.PaymentRepositoryPort;
 import br.com.boxclube.domain.exception.ForbiddenAccessException;
 import br.com.boxclube.domain.exception.ResourceNotFoundException;
 import br.com.boxclube.domain.model.Payment;
+import br.com.boxclube.domain.model.enums.PaymentStatus;
 
 import java.util.List;
 import java.util.UUID;
@@ -34,7 +35,9 @@ public class PaymentQueryApplicationService implements GetPaymentStatusUseCase, 
 		return cachePort.getPaymentStatus(paymentId).orElseGet(() -> {
 			Payment payment = paymentRepository.findById(paymentId)
 					.orElseThrow(() -> new ResourceNotFoundException("Pagamento nao encontrado."));
-			cachePort.putPaymentStatus(payment);
+			if (payment.status() != PaymentStatus.PENDING) {
+				cachePort.putPaymentStatus(payment);
+			}
 			return payment;
 		});
 	}
