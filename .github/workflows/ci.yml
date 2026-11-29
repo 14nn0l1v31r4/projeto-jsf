@@ -113,3 +113,52 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+  e2e-playwright:
+    name: Full Stack — Docker Compose & Playwright E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Start full stack with Docker Compose
+        run: docker compose up -d --build --wait
+
+      - name: Install Playwright dependencies and Chromium
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E suite
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: http://localhost:3000
+        run: npm test
+
+      - name: Collect container logs on failure
+        if: failure()
+        run: docker compose logs --tail=120
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-e2e-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Tear down Docker Compose stack
+        if: always()
+        run: docker compose down -v

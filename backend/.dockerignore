@@ -1,0 +1,4 @@
+target/
+pit-reports/
+.git/
+*.log

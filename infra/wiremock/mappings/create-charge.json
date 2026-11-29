@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/gateway/payments"
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": ["response-template"],
+    "jsonBody": {
+      "provider": "SIMULATED_HTTP",
+      "externalTxId": "gw-tx-{{randomValue length=12 type='ALPHANUMERIC'}}",
+      "qrCode": "00020126580014br.gov.bcb.pix0136boxclube-{{randomValue length=10 type='ALPHANUMERIC'}}5204000053039865802BR5913BOXCLUBE LTDA6009SAO PAULO62070503***6304A1B2",
+      "checkoutUrl": "https://pay.boxclube.local/checkout/{{randomValue length=12 type='ALPHANUMERIC'}}",
+      "expiresAt": "{{now offset='30 minutes'}}"
+    }
+  }
+}
